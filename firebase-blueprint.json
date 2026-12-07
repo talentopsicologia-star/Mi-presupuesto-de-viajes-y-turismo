@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "UserBudgetProfile": {
+      "title": "UserBudgetProfile",
+      "description": "Perfil privado del usuario y configuración de presupuesto mensual base en COP",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID del usuario autenticado propietario del documento"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Nombre visible del usuario"
+        },
+        "monthlyBudget": {
+          "type": "number",
+          "description": "Presupuesto mensual base en pesos colombianos (COP)"
+        },
+        "budgetConfigured": {
+          "type": "boolean",
+          "description": "Indica si la cuenta ya configuró su presupuesto mensual inicial"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación del servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de última actualización del servidor"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "monthlyBudget",
+        "budgetConfigured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Registro individual de gasto perteneciente a un usuario",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID del propietario del gasto"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Valor del gasto en COP (mayor a 0)"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": [
+            "Alimentación",
+            "Transporte",
+            "Guías de Turismo",
+            "Compras personales",
+            "Ingreso a Eventos"
+          ],
+          "description": "Categoría del gasto"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Descripción breve del gasto"
+        },
+        "isoDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Fecha del gasto en formato YYYY-MM-DD"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación del servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de actualización del servidor"
+        }
+      },
+      "required": [
+        "ownerId",
+        "amount",
+        "category",
+        "description",
+        "isoDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IncomeRecord": {
+      "title": "IncomeRecord",
+      "description": "Registro individual de ingreso adicional perteneciente a un usuario",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID del propietario del ingreso"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Valor del ingreso en COP (mayor a 0)"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": [
+            "Salario",
+            "Trabajo independiente",
+            "Negocio",
+            "Inversiones",
+            "Regalo",
+            "Bonificación",
+            "Reembolso",
+            "Otro"
+          ],
+          "description": "Categoría del ingreso"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Descripción del ingreso"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "enum": [
+            "Efectivo",
+            "Cuenta bancaria",
+            "Nequi",
+            "Daviplata",
+            "Tarjeta",
+            "Otro"
+          ],
+          "description": "Medio de pago recibido"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Observaciones opcionales del ingreso"
+        },
+        "isoDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Fecha del ingreso en formato YYYY-MM-DD"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de creación del servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Marca de tiempo de actualización del servidor"
+        }
+      },
+      "required": [
+        "ownerId",
+        "amount",
+        "category",
+        "description",
+        "paymentMethod",
+        "isoDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserBudgetProfile"
+      },
+      "description": "Documento privado del perfil y presupuesto mensual base de cada cuenta"
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": {
+        "$ref": "#/entities/ExpenseRecord"
+      },
+      "description": "Subcolección privada de gastos registrados por la cuenta"
+    },
+    "/users/{userId}/incomes/{incomeId}": {
+      "schema": {
+        "$ref": "#/entities/IncomeRecord"
+      },
+      "description": "Subcolección privada de ingresos adicionales registrados por la cuenta"
+    }
+  }
+}
